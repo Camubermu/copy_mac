@@ -1,0 +1,137 @@
+const startButton = document.getElementById("startButton");
+const gameContainer = document.getElementById("gameContainer");
+const randomText = document.getElementById("randomText");
+const inputField = document.getElementById("inputField");
+const statusLine = document.getElementById("statusLine");
+
+const progressCount = document.getElementById("progressCount");
+const progressTotal = document.getElementById("progressTotal");
+const progressFill = document.getElementById("progressFill");
+const levelText = document.getElementById("levelText");
+
+const cmdKey = document.getElementById("cmdKey");
+const cKey = document.getElementById("cKey");
+const vKey = document.getElementById("vKey");
+
+const resetBtn = document.getElementById("resetBtn");
+
+const winModal = document.getElementById("winModal");
+const closeModal = document.getElementById("closeModal");
+const restartButton = document.getElementById("restartButton");
+
+let copiedText = "";
+let score = 0;
+let total = 10;
+let level = 1;
+
+const texts = [
+  "Hola Mac",
+  "Programar es divertido",
+  "Ciberseguridad",
+  "Escuela Kodland",
+  "Copiar y pegar",
+  "Sube de nivel",
+  "Practica cada día",
+  "Mundo digital",
+  "Comando C",
+  "Comando V",
+  "Mente creativa",
+  "Programador del futuro"
+];
+
+progressTotal.textContent = total;
+
+function getRandomText() {
+  const index = Math.floor(Math.random() * texts.length);
+  return texts[index];
+}
+
+function updateProgress() {
+  progressCount.textContent = score;
+  const percent = (score / total) * 100;
+  progressFill.style.width = percent + "%";
+  document.querySelector(".progress-bar")
+    .setAttribute("aria-valuenow", score);
+
+  level = Math.floor(score / 3) + 1;
+  levelText.textContent = level;
+
+  if (score >= total) {
+    showWinModal();
+  }
+}
+
+function showWinModal() {
+  winModal.style.display = "flex";
+  winModal.setAttribute("aria-hidden", "false");
+}
+
+function hideWinModal() {
+  winModal.style.display = "none";
+  winModal.setAttribute("aria-hidden", "true");
+}
+
+function newRound() {
+  randomText.textContent = getRandomText();
+  inputField.textContent = "";
+  copiedText = "";
+  statusLine.textContent = "Copia y pega el texto:";
+  statusLine.className = "statusLine";
+  randomText.classList.remove("good", "bad");
+}
+
+startButton.addEventListener("click", () => {
+  startButton.style.display = "none";
+  gameContainer.style.display = "grid";
+  statusLine.style.display = "block";
+  newRound();
+});
+
+resetBtn.addEventListener("click", () => {
+  score = 0;
+  updateProgress();
+  newRound();
+});
+
+closeModal.addEventListener("click", hideWinModal);
+restartButton.addEventListener("click", () => {
+  hideWinModal();
+  score = 0;
+  updateProgress();
+  newRound();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey && e.key.toLowerCase() === "c") {
+    cmdKey.classList.add("pressed");
+    cKey.classList.add("pressed");
+
+    copiedText = randomText.textContent;
+  }
+
+  if (e.metaKey && e.key.toLowerCase() === "v") {
+    cmdKey.classList.add("pressed");
+    vKey.classList.add("pressed");
+
+    inputField.textContent = copiedText;
+
+    if (inputField.textContent === randomText.textContent) {
+      statusLine.textContent = "¡CORRECTO! ✅";
+      statusLine.className = "statusLine ok";
+      randomText.classList.add("good");
+      score++;
+      updateProgress();
+      setTimeout(newRound, 800);
+    } else {
+      statusLine.textContent = "INCORRECTO ❌";
+      statusLine.className = "statusLine bad";
+      randomText.classList.add("bad");
+    }
+  }
+});
+
+document.addEventListener("keyup", () => {
+  cmdKey.classList.remove("pressed");
+  cKey.classList.remove("pressed");
+  vKey.classList.remove("pressed");
+});
